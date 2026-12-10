@@ -23,6 +23,7 @@ Java Spring MVC web application (`gitops_org:vprofile`, WAR packaging) with an a
 ├── .github/
 │   └── workflows/
 │       └── ci.yml                        # GitHub Actions CI/CD & GitOps pipeline
+├── .gitignore                            # Git ignore rules for Maven, Java, IDEs, and SonarQube
 ├── Docker-files/
 │   ├── app/
 │   │   ├── Dockerfile                    # Single-stage Tomcat runtime image (expects prebuilt WAR)
