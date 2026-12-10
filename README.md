@@ -74,9 +74,9 @@ Defined in [ci.yml](.github/workflows/ci.yml):
 
 ### 3. `update-helm` (Push to `main`, after `docker-build-push`)
 
-- Checks out `${{ secrets.HELM_REPO_USER }}/${{ vars.HELM_REPO_NAME }}` using `GITOPS_PAT`.
+- Checks out `${{ secrets.HELM_REPO_USER }}/${{ vars.HELM_REPO_NAME }}` into `GitOps-Vhelm/` using `GITOPS_PAT`.
 - Updates `.app.image` and `.app.tag` in `gitops-Vhelm/values.yaml` with `yq`.
-- Commits and pushes the updated `values.yaml` back to the Helm repository.
+- Opens a Pull Request against `main` in the Helm repository on branch `deploy/image-<commit-sha>` using `peter-evans/create-pull-request@v7` (avoiding direct pushes to protected `main`).
 - Sends a status notification to Slack if `SLACK_WEBHOOK` is configured.
 
 ---
