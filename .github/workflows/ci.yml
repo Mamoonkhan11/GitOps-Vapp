@@ -112,31 +112,27 @@ jobs:
         with:
           repository: ${{ secrets.HELM_REPO_USER }}/${{ vars.HELM_REPO_NAME }}
           token: ${{ secrets.GITOPS_PAT }}
-          path: helm-repo
+          path: GitOps-Vhelm
 
       - name: Update app.image and app.tag in values.yaml
         env:
           APP_IMAGE: ${{ needs.docker-build-push.outputs.ecr_registry }}/${{ vars.ECR_REPOSITORY }}
           APP_TAG: ${{ needs.docker-build-push.outputs.image_tag }}
-        working-directory: helm-repo
+        working-directory: GitOps-Vhelm
         run: |
           yq -i '.app.image = strenv(APP_IMAGE) | .app.tag = strenv(APP_TAG)' gitops-Vhelm/values.yaml
 
-      - name: Commit and push updated values.yaml
-        env:
-          APP_TAG: ${{ needs.docker-build-push.outputs.image_tag }}
-        working-directory: helm-repo
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet gitops-Vhelm/values.yaml; then
-            echo "No changes to commit in gitops-Vhelm/values.yaml"
-          else
-            git add gitops-Vhelm/values.yaml
-            git commit -m "Update image tag to ${APP_TAG}"
-            git pull --rebase
-            git push
-          fi
+      - name: Create Pull Request in GitOps-Vhelm
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITOPS_PAT }}
+          path: GitOps-Vhelm
+          commit-message: "chore: update image tag to ${{ github.sha }}"
+          branch: "deploy/image-${{ github.sha }}"
+          base: main
+          title: "Deploy image ${{ github.sha }}"
+          body: "Automated PR from application CI to update Helm image tag."
+          delete-branch: true
 
       - name: Send Slack notification
         if: always()
