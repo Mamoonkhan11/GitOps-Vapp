@@ -1,4 +1,4 @@
-## GitOps-Vapp
+# GitOps-Vapp
 
 Java Spring MVC web application (`gitops_org:vprofile`, WAR packaging) with an automated GitHub Actions CI/CD and GitOps pipeline targeting Amazon ECR and a separate Helm configuration repository (`GitOps-Vhelm`).
 
